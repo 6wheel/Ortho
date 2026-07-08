@@ -56,6 +56,25 @@ doesn't handle), the manual steps below do exactly the same thing.
    error text partway through, copy it and we'll sort it out — don't worry,
    it's not unusual for one package to need a small fix on a new machine.
 
+## Linux setup
+Note that you will need to activate the virtual environment (venv) every time a new shell.
+
+1. Clone
+```
+git clone https://github.com/6wheel/Ortho.git
+cd Ortho/
+```
+2. Create virtual environment and download dependancies
+```
+python3 -m venv venv
+. venv/bin/activate
+pip3 install -r requirements.txt 
+```
+3. Run
+```
+python3 app.py 
+```
+
 ## Troubleshooting setup
 
 **`'pip' is not recognized as an internal or external command`**
