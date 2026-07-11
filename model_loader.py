@@ -9,6 +9,9 @@ Supported formats:
     .gltf / .glb    - direct trimesh load
     .kn5            - converted via our own from-scratch parser (kn5_reader.py
                        / kn5_to_obj.py) to a temporary OBJ, then loaded normally
+    .3ds            - converted via our own from-scratch parser (tds_reader.py
+                       / tds_to_obj.py) to a temporary OBJ, then loaded normally
+                       (trimesh has no built-in 3DS loader)
 
 Every path strips texture visuals before returning, because trimesh
 auto-generates a TextureVisuals object whenever UV coordinates are present
@@ -23,8 +26,9 @@ import numpy as np
 import trimesh
 
 from kn5_to_obj import convert as kn5_convert
+from tds_to_obj import convert as tds_convert
 
-SUPPORTED_EXTENSIONS = {".obj", ".dae", ".stl", ".gltf", ".glb", ".kn5"}
+SUPPORTED_EXTENSIONS = {".obj", ".dae", ".stl", ".gltf", ".glb", ".kn5", ".3ds"}
 
 
 class ModelLoadError(Exception):
@@ -123,8 +127,9 @@ def load_model(path):
     against mesh.faces, so the caller can map checkbox selections back to
     actual faces regardless of input format. uv is an (n_vertices, 2) array
     aligned with mesh.vertices, or None if no usable UV data was found —
-    only the KN5/OBJ path currently extracts it (see _load_obj_with_real_groups);
-    other formats (.dae/.stl/.gltf/.glb) always return None here for now.
+    only the KN5/OBJ/3DS paths currently extract it (they share
+    _load_obj_with_real_groups); other formats (.dae/.stl/.gltf/.glb) always
+    return None here for now.
     """
     ext = os.path.splitext(path)[1].lower()
     if ext not in SUPPORTED_EXTENSIONS:
@@ -140,6 +145,15 @@ def load_model(path):
                 kn5_convert(path, tmp_obj)
             except Exception as e:
                 raise ModelLoadError(f"Failed to convert KN5 file: {e}") from e
+            return _load_obj_with_real_groups(tmp_obj)
+
+    if ext == ".3ds":
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_obj = os.path.join(tmpdir, "converted.obj")
+            try:
+                tds_convert(path, tmp_obj)
+            except Exception as e:
+                raise ModelLoadError(f"Failed to convert 3DS file: {e}") from e
             return _load_obj_with_real_groups(tmp_obj)
 
     if ext == ".obj":
