@@ -118,7 +118,8 @@ guess at.
 
 `.obj`, `.dae` (Collada — common for BeamNG mods), `.stl`, `.gltf` / `.glb`,
 `.kn5` (Assetto Corsa — converted internally by our own from-scratch
-parser).
+parser), `.3ds` (Autodesk 3D Studio — also converted internally by our own
+from-scratch parser).
 
 ## If something goes wrong
 
